@@ -51,8 +51,12 @@ frontend/public/           imagens da POIA e da marca
 
 A lista completa, com links, está no jogo, em Conhecimento. Os pontos dos indicadores são regras do jogo, e não medições científicas.
 
-## Limites do protótipo
+## Sobre esta versão
 
-- No site publicado, as contas são demonstrativas e ficam só no navegador de cada pessoa. Rodando com `npm start`, elas ficam no banco do servidor.
-- A autorização do responsável por menores de 18 anos é demonstrativa e não tem validade jurídica.
-- Os termos do Gemini não permitem aplicativos voltados a menores de 18 anos, e os do VLibras não autorizam uso em atividades educacionais. Este projeto é uma demonstração acadêmica.
+Este é um MVP acadêmico, feito para demonstração a adultos, já que os termos do Gemini não permitem aplicativos voltados a menores de 18 anos e os do VLibras não autorizam uso educacional. O login e a autorização do responsável são demonstrativos: no site publicado, as contas ficam só no navegador de cada pessoa.
+
+## Uso de IA
+
+O código deste projeto foi desenvolvido com o Claude, assistente de IA da Anthropic, a partir das minhas instruções. Partiram de mim a ideia e o prompt do projeto, as imagens da POIA, o modo visitante até o dia 3, o botão de acessibilidade (leitura em voz alta, VLibras e tamanho da letra) e os pedidos de ajuste nas telas.
+
+O envio ao GitHub também foi feito pelo Claude, porque uso o notebook da empresa, que bloqueia algumas ferramentas.
