@@ -1,17 +1,20 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { BROWSER_ACCOUNTS } from '../../core/account-mode';
 import { GUEST_DAYS } from '../../core/data/destinations';
 import { SessionService } from '../../core/services/session.service';
+import { SettingsService } from '../../core/services/settings.service';
 import { Icon } from '../../shared/icon/icon';
 import { AuthShell } from './auth-shell';
+import { Opening } from './opening/opening';
 
 /** Primeira tela: entrar, criar conta ou jogar como visitante. */
 @Component({
   selector: 'app-welcome',
-  imports: [AuthShell, Icon, RouterLink],
+  imports: [AuthShell, Icon, Opening, RouterLink],
   template: `
-    <app-auth-shell>
+    @if (opening()) { <app-opening (done)="opening.set(false)" /> }
+    <app-auth-shell [inert]="opening()">
       <h1>Boas-vindas, comandante!</h1>
       <p class="lead">Comande uma base na Lua ou em Marte ao lado da POIA. Como você quer começar?</p>
       <div class="ways">
@@ -33,10 +36,16 @@ import { AuthShell } from './auth-shell';
 export class Welcome {
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
+  private readonly settings = inject(SettingsService);
   /** Vem do endereço: página para onde voltar depois do login. */
   readonly volta = input<string>();
   protected readonly days = GUEST_DAYS;
   protected readonly local = BROWSER_ACCOUNTS;
+
+  /** A abertura toca só quando esta é a primeira tela do acesso, e nunca com menos movimento ou leitura automática ligados. */
+  protected readonly opening = signal(
+    !this.router.navigated && !this.settings.reduceMotion() && !this.settings.autoRead() && !matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
 
   protected guest(): void {
     this.session.enterAsGuest();
