@@ -14,8 +14,8 @@ export const env = {
   /** Ligue quando o site estiver em HTTPS. */
   cookieSecure: process.env.COOKIE_SECURE === 'true',
   geminiKey: key && key !== PLACEHOLDER ? key : null,
-  geminiModel: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
-  geminiFallbackModel: process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+  geminiFallbackModel: process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.8-flash',
   /** Só para testes automáticos: aponta o SDK para um servidor local. */
   geminiBaseUrl: process.env.GEMINI_BASE_URL || null,
 };

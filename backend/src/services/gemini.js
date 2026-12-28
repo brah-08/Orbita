@@ -26,17 +26,25 @@ const SAFETY = ['hate_speech', 'dangerous_content', 'harassment', 'sexually_expl
   threshold: 'block_low_and_above',
 }));
 
-async function generate(model, input) {
+// O navegador espera 40 s. Tudo precisa caber antes disso, com folga.
+const TOTAL_MS = 34_000;
+const ATTEMPT_MS = 15_000;
+const RETRY_PAUSE_MS = 700;
+
+/** Respostas curtas não precisam de muito raciocínio. Só os modelos Lite aceitam "minimal". */
+const thinkingFor = (model) => (/flash-lite/.test(model) ? 'minimal' : 'low');
+
+async function generate(model, input, timeout) {
   const interaction = await getClient().interactions.create(
     {
       model,
       input,
       system_instruction: POIA_SYSTEM,
-      generation_config: { thinking_level: 'low', max_output_tokens: 1500 },
+      generation_config: { thinking_level: thinkingFor(model), max_output_tokens: 1500 },
       safety_settings: SAFETY,
       store: false,
     },
-    { timeout: 25_000, maxRetries: 0 },
+    { timeout, maxRetries: 0 },
   );
   return (interaction.output_text ?? '').trim();
 }
@@ -52,27 +60,47 @@ function describe(e) {
 /** Remove marcações que o modelo possa ter usado; o chat mostra texto simples. */
 const plain = (t) => t.replace(/\*\*|__|`/g, '').replace(/^\s*(?:[-*•]|#{1,6})\s+/gm, '').trim();
 
-/** Gera a resposta da POIA. Não há resposta pronta: se a IA falhar, devolvemos o erro. */
+/** Faz um pedido a um modelo. Os erros já saem classificados; `next` diz se vale tentar outro modelo. */
+async function attempt(model, input, timeout) {
+  try {
+    const text = plain(await generate(model, input, timeout));
+    if (text) return { result: { reply: text, model } };
+    return { error: new AiError('AI_BLOCKED', 422), next: true };
+  } catch (e) {
+    if (e instanceof AiError) return { error: e };
+    const status = statusOf(e);
+    const message = describe(e);
+    console.error(`[gemini] ${model}: HTTP ${status || '?'} ${message.slice(0, 200)}`);
+    if (status === 401 || status === 403 || /API[_ ]key/i.test(message)) return { error: new AiError('AI_KEY_INVALID', 503, e) };
+    if (/safety|blocked|prohibited/i.test(message)) return { error: new AiError('AI_BLOCKED', 422, e) };
+    if (status === 429) return { error: new AiError('RATE_LIMITED', 429, e), next: true };
+    // Sem status (tempo esgotado ou rede) e 5xx são instabilidade: pode dar certo daqui a pouco.
+    const unstable = !status || status >= 500;
+    return { error: new AiError('AI_UNAVAILABLE', 503, e), next: unstable || status === 404, unstable };
+  }
+}
+
+/**
+ * Gera a resposta da POIA: modelo principal, depois o reserva e, se houve instabilidade, uma última tentativa.
+ * Não há resposta pronta: se a IA falhar, devolvemos o erro.
+ */
 export async function askPoia(request) {
   const input = buildInput(request);
-  const models = [...new Set([env.geminiModel, env.geminiFallbackModel])];
+  const deadline = Date.now() + TOTAL_MS;
+  const timeLeft = () => Math.min(ATTEMPT_MS, deadline - Date.now());
   let last;
-  for (const model of models) {
-    try {
-      const text = plain(await generate(model, input));
-      if (text) return { reply: text, model };
-      last = new AiError('AI_BLOCKED', 422);
-    } catch (e) {
-      if (e instanceof AiError) throw e;
-      const status = statusOf(e);
-      const message = describe(e);
-      console.error(`[gemini] ${model}: HTTP ${status || '?'} ${message.slice(0, 200)}`);
-      if (status === 401 || status === 403 || /API[_ ]key/i.test(message)) throw new AiError('AI_KEY_INVALID', 503, e);
-      if (/safety|blocked|prohibited/i.test(message)) throw new AiError('AI_BLOCKED', 422, e);
-      last = new AiError(status === 429 ? 'RATE_LIMITED' : 'AI_UNAVAILABLE', status === 429 ? 429 : 503, e);
-      // 404 (modelo indisponível), 429 e 5xx: vale tentar o modelo reserva.
-      if (status && ![404, 429].includes(status) && status < 500) throw last;
-    }
+  let retryModel;
+  for (const model of new Set([env.geminiModel, env.geminiFallbackModel])) {
+    last = await attempt(model, input, timeLeft());
+    if (last.result) return last.result;
+    if (!last.next) throw last.error;
+    if (last.unstable) retryModel ??= model;
   }
-  throw last;
+  // Só o que falhou por instabilidade merece outra chance. Limite de uso não passa em menos de um segundo.
+  if (retryModel) {
+    await new Promise((r) => setTimeout(r, RETRY_PAUSE_MS));
+    last = await attempt(retryModel, input, timeLeft());
+    if (last.result) return last.result;
+  }
+  throw last.error;
 }
