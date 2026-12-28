@@ -24,12 +24,22 @@
 
     <section class="hero" aria-label="POIA, a copilota do ORBITA">
       <svg class="back" viewBox="0 0 700 700" aria-hidden="true">
-        <defs><clipPath id="pl"><circle cx="350" cy="330" r="230" /></clipPath></defs>
-        <circle cx="350" cy="330" r="230" fill="#29b6b0" />
-        <path clip-path="url(#pl)" d="M560 150Q520 470 140 470L200 640H640z" fill="#1e7f80" />
-        <path class="ring" d="M56.500 498.500A330 104 -24 0 1 643.500 161.500" />
-        <path class="ring" d="M643.500 161.500A330 104 -24 0 1 56.500 498.500" />
-        <circle class="moon" r="19" fill="#e5b454"><animateMotion dur="26s" repeatCount="indefinite" path="M643.5 161.5A330 104 -24 0 1 56.500 498.500A330 104 -24 0 1 643.500 161.500" /></circle>
+        <!-- Como no logo: metade do anel atrás do planeta, metade na frente, com um respiro em volta de cada peça. -->
+        <defs>
+          <clipPath id="hero-planet"><circle cx="350" cy="330" r="205" /></clipPath>
+          <mask id="hero-back" maskUnits="userSpaceOnUse" x="0" y="0" width="700" height="700"><path d="M0 0H700V700H0z" fill="#fff" /><circle cx="350" cy="330" r="220" /><circle r="31"><animateMotion dur="26s" begin="-2.4s" repeatCount="indefinite" path="M653.3 185.3A336 95 -25.5 0 1 46.7 474.7A336 95 -25.5 0 1 653.3 185.3" /></circle></mask>
+          <mask id="hero-front" maskUnits="userSpaceOnUse" x="0" y="0" width="700" height="700"><path d="M0 0H700V700H0z" fill="#fff" /><circle r="31"><animateMotion dur="26s" begin="-2.4s" repeatCount="indefinite" path="M653.3 185.3A336 95 -25.5 0 1 46.7 474.7A336 95 -25.5 0 1 653.3 185.3" /></circle></mask>
+          <mask id="hero-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="700" height="700"><path d="M0 0H700V700H0z" fill="#fff" /><path d="M653.3 185.3A336 95 -25.5 0 1 46.7 474.7" fill="none" stroke="#000" stroke-width="42" /><circle r="31"><animateMotion dur="26s" begin="-2.4s" repeatCount="indefinite" path="M653.3 185.3A336 95 -25.5 0 1 46.7 474.7A336 95 -25.5 0 1 653.3 185.3" /><animate attributeName="visibility" dur="26s" begin="-2.4s" repeatCount="indefinite" calcMode="discrete" values="visible;hidden" /></circle></mask>
+        </defs>
+        <g mask="url(#hero-back)"><path class="ring" d="M46.7 474.7A336 95 -25.5 0 1 653.3 185.3" /></g>
+        <circle r="21" fill="#e5b454"><animateMotion dur="26s" begin="-2.4s" repeatCount="indefinite" path="M653.3 185.3A336 95 -25.5 0 1 46.7 474.7A336 95 -25.5 0 1 653.3 185.3" /></circle>
+        <g mask="url(#hero-gap)"><g clip-path="url(#hero-planet)">
+          <circle cx="350" cy="330" r="205" fill="#29b6b0" />
+          <path d="M653.3 185.3A336 95 -25.5 0 1 46.7 474.7" transform="translate(0 -5)" fill="none" stroke="#1e7f80" stroke-width="92" />
+        </g></g>
+        <g mask="url(#hero-front)"><path class="ring" d="M653.3 185.3A336 95 -25.5 0 1 46.7 474.7" /></g>
+        <!-- A lua da frente some na metade de trás; aí aparece a de baixo, que o planeta esconde. -->
+        <circle r="21" fill="#e5b454"><animateMotion dur="26s" begin="-2.4s" repeatCount="indefinite" path="M653.3 185.3A336 95 -25.5 0 1 46.7 474.7A336 95 -25.5 0 1 653.3 185.3" /><animate attributeName="visibility" dur="26s" begin="-2.4s" repeatCount="indefinite" calcMode="discrete" values="visible;hidden" /></circle>
       </svg>
       <img src="poia/tres-quartos.webp" width="755" height="950" alt="POIA em três quartos: cachorrinha preta de peito branco, com traje espacial azul e branco, mochila e capacete transparente" />
     </section>
