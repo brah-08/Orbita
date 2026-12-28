@@ -1,0 +1,43 @@
+@if (poia.panelOpen()) {
+  <section class="chat" role="dialog" aria-label="Conversa com a POIA" (keydown.escape)="poia.close()">
+    <header>
+      <app-poia-avatar [mood]="poia.mood()" />
+      <div><b>POIA</b><span [class.on]="poia.status() === 'online'">{{ statusText() }}</span></div>
+      <button type="button" aria-label="Minimizar conversa" (click)="poia.close()"><app-icon name="minus" /></button>
+    </header>
+
+    <div class="log" #log aria-live="polite">
+      @if (poia.status() === 'visitante') {
+        <p class="msg poia">Oi, visitante! Para conversar comigo, você precisa de uma conta. Minhas respostas vêm de uma inteligência artificial na internet, e no modo visitante a sua missão não é enviada a ela.</p>
+      } @else {
+        <p class="msg poia">{{ greeting() }}</p>
+      }
+      @if (poia.status() === 'sem-chave' || poia.status() === 'offline') {
+        <p class="msg sistema">A copilota está temporariamente sem conexão. A missão continua funcionando normalmente.</p>
+      }
+      @for (m of poia.messages(); track m.id) {
+        <div [class]="'msg ' + m.from">{{ m.text }}
+          @if (m.retry; as q) { <button type="button" (click)="poia.ask(q)">Tentar de novo</button> }
+        </div>
+      }
+      @if (poia.loading()) { <p class="msg poia typing" role="status"><i></i><i></i><i></i><span class="sr-only">A POIA está pensando</span></p> }
+    </div>
+
+    @if (poia.status() === 'visitante') {
+      <a class="btn btn-main join" routerLink="/cadastro">Criar conta</a>
+    } @else {
+    @if (!poia.loading()) {
+      <div class="ideas">@for (q of suggestions(); track q) { <button type="button" (click)="poia.ask(q)">{{ q }}</button> }</div>
+    }
+    <form (ngSubmit)="send()">
+      <label class="sr-only" for="ask">Pergunta para a POIA</label>
+      <input id="ask" name="ask" autocomplete="off" maxlength="400" placeholder="Escreva sua pergunta" [ngModel]="draft()" (ngModelChange)="draft.set($event)" />
+      <button type="submit" aria-label="Enviar pergunta" [disabled]="poia.loading() || !draft().trim()"><app-icon name="send" /></button>
+    </form>
+    <p class="note">As respostas são criadas por IA e podem ter erros. Não conte dados pessoais.</p>
+    }
+  </section>
+}
+<button class="buddy" type="button" [attr.aria-expanded]="poia.panelOpen()" (click)="poia.panelOpen() ? poia.close() : poia.open()">
+  <app-poia-avatar [mood]="poia.mood()" /><span>{{ poia.panelOpen() ? 'Fechar' : 'Falar com a POIA' }}</span>
+</button>

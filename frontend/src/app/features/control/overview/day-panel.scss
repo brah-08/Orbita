@@ -1,0 +1,16 @@
+:host { display: block; }
+.block, .earth { padding: 1.1rem 1.25rem; } h2 { font-size: 1.15rem; margin-bottom: 0.8rem; }
+.stages { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); z-index: 2; }
+.stages li { text-align: center; font-size: 0.875rem; font-weight: 600; color: var(--text-2); padding: 0.75rem 0; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.stages .on { color: var(--text); border-color: var(--amber); } .stages .done { color: var(--accent-text); border-color: var(--accent); }
+.watch { display: grid; gap: 0.5rem; margin-bottom: 1rem; } .watch p { display: flex; gap: 0.6rem; font-size: 0.9375rem; } .watch app-icon { color: var(--accent-text); } .sun.moderado app-icon { color: var(--warn); } .sun.forte app-icon { color: var(--bad); }
+.list { display: grid; gap: 0.5rem; }
+.did { display: flex; gap: 0.7rem; margin-bottom: 0.9rem; } .did > app-icon { color: var(--good); } .did b { display: block; margin-bottom: 0.3rem; }
+.outcome { background: var(--surface-2); border-radius: 10px; padding: 0.75rem 0.9rem; }
+.night { margin: 1.1rem 0; } .night ul { margin: 0.5rem 0; } .night li { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0; border-bottom: 1px solid var(--line); } .night li b { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--good); } .night li b.neg { color: var(--bad); }
+.night a { font-size: 0.875rem; } h3 { font-size: 1rem; }
+.earth { border-top: 1px solid var(--line); display: grid; gap: 0.75rem; font-size: 0.9375rem; } .earth h3 { display: flex; gap: 0.6rem; align-items: center; } .earth h3 app-icon { color: var(--accent-text); }
+.earth .btn { min-height: 44px; } .reply { background: var(--surface-2); padding: 0.75rem 0.9rem; border-radius: 10px; } .fine { font-size: 0.8125rem; color: var(--text-2); }
+.pulse { display: block; position: relative; height: 4px; border-radius: 2px; background: var(--surface-2); margin-bottom: 0.6rem; overflow: hidden; } .pulse i { position: absolute; inset: 0 auto 0 0; width: 18%; background: var(--amber); border-radius: 2px; animation: go 1.8s linear infinite; }
+@keyframes go { to { left: 100%; } }
+@media (max-width: 900px) { .stages { position: static; } }

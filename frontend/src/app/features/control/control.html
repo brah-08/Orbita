@@ -1,0 +1,30 @@
+@if (mission.state(); as s) {
+  <header>
+    <app-back />
+    <a class="brand" routerLink="/" aria-label="Ir para o início"><app-logo /><img src="brand/orbita-icon.svg" alt="" width="34" height="34" /></a>
+    <div class="who"><b>{{ s.missionName }}</b><span>{{ mission.config().baseName }}, {{ mission.config().name }}</span></div>
+    <div class="day" [attr.aria-label]="'Dia ' + s.day + ' de ' + days">
+      <strong>Dia {{ s.day }}<small> de {{ days }}</small></strong>
+      <ol aria-hidden="true">@for (d of track(); track $index) { <li [class]="d"></li> }</ol>
+    </div>
+    @if (s.result) { <span class="tag status"><app-icon name="flag" [size]="16" /><span class="lbl">Missão terminada</span></span> }
+    @else { <span [class]="'tag status is-' + mission.status()"><app-icon [name]="icon[mission.status()]" [size]="16" /><span class="lbl">{{ label[mission.status()] }}</span></span> }
+    <div class="tools"><app-accessibility /><button type="button" aria-label="Configurações" title="Configurações" (click)="settingsOpen.set(true)"><app-icon name="settings" /></button><app-user-menu /></div>
+  </header>
+
+  <nav aria-label="Central de controle">
+    @for (n of nav; track n.path) {
+      <a [routerLink]="n.path" routerLinkActive="active" ariaCurrentWhenActive="page"><app-icon [name]="n.icon" [size]="22" /><span class="full">{{ n.label }}</span><span class="short" aria-hidden="true">{{ n.short }}</span>
+        @if (n.path === 'eventos' && s.activeEvent) { <i class="alert"><span class="sr-only">Evento ativo</span></i> }
+      </a>
+    }
+  </nav>
+
+  <main>
+    @if (mission.saveFailed()) { <p class="unsaved" role="status"><app-icon name="cloud-off" [size]="18" />Sem contato com o servidor. Seu último avanço ainda não foi salvo; vamos tentar de novo.</p> }
+    @if (session.guest() && !s.result && s.day <= guestDays) { <p class="demo"><app-icon name="info" [size]="18" /><span>Modo visitante: dia {{ s.day }} de {{ guestDays }}. <a routerLink="/cadastro">Crie uma conta</a> para jogar os {{ days }} dias.</span></p> }
+    <router-outlet />
+  </main>
+  <app-poia-dock />
+  <app-settings-dialog [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
+}

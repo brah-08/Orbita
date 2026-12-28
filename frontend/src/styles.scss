@@ -1,0 +1,121 @@
+@import '@fontsource-variable/inter/wght.css';
+
+/* Orbitron com o til redesenhado, porque o original parece um acento grave em "ação". */
+@font-face { font-family: 'ORBITA Display'; font-weight: 500; font-display: swap; src: url('./fonts/orbita-display-500.woff2') format('woff2'); }
+@font-face { font-family: 'ORBITA Display'; font-weight: 700; font-display: swap; src: url('./fonts/orbita-display-700.woff2') format('woff2'); }
+
+:root {
+  --space-black: #0b1220;
+  --night-blue: #14243a;
+  --ocean-blue: #1d3b53;
+  --turquoise: #29b6b0;
+  --mint: #77d6d0;
+  --space-white: #e8f0f2;
+  --amber: #e5b454;
+
+  --bg: var(--space-black);
+  --surface: var(--night-blue);
+  --surface-2: #1a2f49;
+  --line: #29445f;
+  --text: var(--space-white);
+  --text-2: #a9bdc9;
+  --accent: var(--turquoise);
+  --accent-text: var(--mint);
+  --on-accent: #06201f;
+  --good: var(--mint);
+  --warn: var(--amber);
+  --bad: #ff8b7e;
+  --good-bg: #17403f;
+  --warn-bg: #433a24;
+  --bad-bg: #4b2830;
+  --sky-1: #0b1220;
+  --sky-2: #14304a;
+  --shadow: 0 18px 50px rgb(3 8 16 / 55%);
+  --display: 'ORBITA Display', 'Orbitron', sans-serif;
+  --body: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: var(--space-white);
+  --surface: #ffffff;
+  --surface-2: #dfeaed;
+  --line: #b9cdd5;
+  --text: var(--night-blue);
+  --text-2: #45596d;
+  --accent: #14807b;
+  --accent-text: #0f6b67;
+  --on-accent: #ffffff;
+  --good: #0f6b67;
+  --warn: #7d5608;
+  --bad: #b3362a;
+  --good-bg: #cfeeeb;
+  --warn-bg: #f8e8c6;
+  --bad-bg: #fbdcd8;
+  --sky-1: #dcebf0;
+  --sky-2: #b5d9df;
+  --shadow: 0 18px 50px rgb(20 36 58 / 22%);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { height: 100%; -webkit-text-size-adjust: 100%; }
+html[data-text='grande'] { font-size: 115%; }
+html[data-text='maior'] { font-size: 130%; }
+body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font: 400 1rem/1.5 var(--body); }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+h1, h2 { font-family: var(--display); font-weight: 700; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+button:disabled { cursor: not-allowed; }
+a { color: var(--accent-text); }
+img, svg { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; border-radius: 6px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  min-height: 48px; padding: 0.7rem 1.4rem; border-radius: 10px;
+  font-weight: 650; text-decoration: none; border: 1px solid transparent; transition: background-color 0.15s, border-color 0.15s;
+}
+.btn-main { background: var(--accent); color: var(--on-accent); }
+.btn-main:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 85%, white); }
+.btn-line { border-color: var(--line); color: var(--text); background: transparent; }
+.btn-line:hover:not(:disabled) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.btn:disabled { opacity: 0.5; }
+.btn-block { width: 100%; }
+
+.page { max-width: 1120px; margin: 0 auto; padding: 1.75rem clamp(1rem, 3vw, 2rem) 7rem; }
+.page > h1 { font-size: 1.5rem; }
+.page-lead { color: var(--text-2); max-width: 65ch; margin-top: 0.4rem; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.muted { color: var(--text-2); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.tag { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.6rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+.is-estavel { --state: var(--good); --state-bg: var(--good-bg); }
+.is-atencao { --state: var(--warn); --state-bg: var(--warn-bg); }
+.is-critico { --state: var(--bad); --state-bg: var(--bad-bg); }
+.tag.is-estavel, .tag.is-atencao, .tag.is-critico { color: var(--state); background: var(--state-bg); }
+
+dialog.sheet {
+  border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--text);
+  width: min(620px, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; box-shadow: var(--shadow); overflow: auto;
+}
+dialog.sheet::backdrop { background: rgb(5 10 20 / 72%); }
+@media (min-width: 1100px) { html.libras app-root { display: block; margin-right: 320px; } }
+/* No celular a janela aberta fica abaixo da janela do VLibras, para não cobrir o intérprete. */
+@media (max-width: 1099px) { html.libras dialog.sheet:popover-open { top: auto; bottom: 0; margin: 0 auto; max-height: max(12.5rem, calc(50dvh - 220px)); } }
+/* O VLibras falha quando o clique cai direto em um desenho: aqui o clique vai para o botão. */
+html.libras :is(button, a) :is(app-icon, svg, img) { pointer-events: none; }
+/* Aberta junto com o VLibras: sem fundo escuro, para a janela dele continuar visível e clicável. */
+dialog.sheet:popover-open::backdrop { background: none; pointer-events: none; }
+.reading { outline: 3px solid var(--amber); outline-offset: 4px; border-radius: 6px; }
+dialog.sheet[open] { animation: rise 0.22s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+.calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

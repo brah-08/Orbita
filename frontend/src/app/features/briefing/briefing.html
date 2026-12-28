@@ -1,0 +1,42 @@
+@let c = cfg();
+<header><app-back fallback="/destino" /><a class="home" routerLink="/" aria-label="Ir para o início"><app-logo /></a><div class="tools"><app-accessibility /><app-user-menu /></div></header>
+<main>
+  <section class="scene">
+    <app-terrain [place]="c.id" />
+    <img src="poia/frente.webp" width="559" height="983" alt="POIA de frente, com traje espacial" />
+    <div class="speech">
+      <p><b>Oi, comandante! Eu sou a POIA.</b></p>
+      <p>Vou acompanhar você nos {{ days }} dias {{ c.at }}. Posso explicar os alertas e ajudar a pensar. As decisões são suas!</p>
+    </div>
+  </section>
+
+  <section class="brief">
+    <div>
+      <h1>{{ c.missionName }}</h1>
+      <p class="goal">Mantenha a {{ c.baseName }} funcionando até o dia {{ days }}, {{ c.at }}, com a equipe segura.</p>
+    </div>
+
+    <div>
+      <h2>Como a base está</h2>
+      <div class="meters">
+        @for (i of indicators; track i.id) { <div><app-indicator [name]="i.name" [icon]="i.icon" [value]="c.start[i.id]" /><p class="muted">{{ i.help }}</p></div> }
+      </div>
+      <p class="stock"><span><app-icon name="wheat" [size]="18" />Comida: {{ c.start.food }} de 100</span><span><app-icon name="package" [size]="18" />Materiais: {{ c.start.materials }} de 12</span></p>
+    </div>
+
+    <div class="cols">
+      <div>
+        <h2>O que pode atrapalhar</h2>
+        <ul>@for (h of c.challenges; track h.title) { <li><app-icon [name]="h.icon" [size]="20" />{{ h.title }}</li> }<li><app-icon name="satellite-dish" [size]="20" />{{ c.commLabel }}</li></ul>
+      </div>
+      <div>
+        <h2>Como funciona</h2>
+        <ul><li><app-icon name="calendar" [size]="20" />Uma ação por dia, durante {{ days }} dias</li><li><app-icon name="gauge" [size]="20" />Toda escolha tem ganho e custo</li><li><app-icon name="octagon-alert" [size]="20" />Vida ou segurança em zero encerra a missão</li></ul>
+      </div>
+    </div>
+
+    @if (mission.inProgress()) { <p class="warn"><app-icon name="info" [size]="18" />Você tem uma missão em andamento. Começar esta vai substituir a outra.</p> }
+    <div class="cta"><button class="btn btn-main" type="button" (click)="start()"><app-icon name="play" />Começar o dia 1</button><a class="btn btn-line" routerLink="/destino">Trocar destino</a></div>
+    <p class="muted small">Os números são regras simplificadas do jogo, e não medições científicas.</p>
+  </section>
+</main>

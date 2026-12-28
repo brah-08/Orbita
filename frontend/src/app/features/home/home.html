@@ -1,0 +1,69 @@
+<div class="stage">
+  <div class="stars" aria-hidden="true">
+    @for (s of stars; track $index) { <i [style.left.%]="s[0]" [style.top.%]="s[1]" [style.width.px]="s[2]" [style.height.px]="s[2]" [style.opacity]="s[3]"></i> }
+  </div>
+
+  <header><div class="tools"><app-accessibility /><app-user-menu /></div></header>
+
+  <main>
+    <section class="copy">
+      <h1><app-logo [tagline]="true" /></h1>
+      <p class="line">Seu destino é o espaço. Suas decisões determinam o sucesso da missão.</p>
+      <p class="sub">Comande uma base na Lua ou em Marte por 15 dias, ao lado da POIA, sua copilota.</p>
+      <div class="cta">
+        @if (resume(); as r) {
+          <a class="btn btn-main big" routerLink="/missao/visao-geral"><app-icon name="play" />{{ r }}</a>
+          <a class="btn btn-line" routerLink="/destino">Iniciar outra missão</a>
+        } @else {
+          <a class="btn btn-main big" routerLink="/destino"><app-icon name="play" />INICIAR MISSÃO</a>
+        }
+        <button class="btn btn-line" type="button" (click)="dialog.set('como-jogar')">COMO JOGAR</button>
+      </div>
+      <button class="link" type="button" (click)="dialog.set('fontes')">Dados da NASA usados no jogo</button>
+    </section>
+
+    <section class="hero" aria-label="POIA, a copilota do ORBITA">
+      <svg class="back" viewBox="0 0 700 700" aria-hidden="true">
+        <defs><clipPath id="pl"><circle cx="350" cy="330" r="230" /></clipPath></defs>
+        <circle cx="350" cy="330" r="230" fill="#29b6b0" />
+        <path clip-path="url(#pl)" d="M560 150Q520 470 140 470L200 640H640z" fill="#1e7f80" />
+        <path class="ring" d="M56.500 498.500A330 104 -24 0 1 643.500 161.500" />
+        <path class="ring" d="M643.500 161.500A330 104 -24 0 1 56.500 498.500" />
+        <circle class="moon" r="19" fill="#e5b454"><animateMotion dur="26s" repeatCount="indefinite" path="M643.5 161.5A330 104 -24 0 1 56.500 498.500A330 104 -24 0 1 643.500 161.500" /></circle>
+      </svg>
+      <img src="poia/tres-quartos.webp" width="755" height="950" alt="POIA em três quartos: cachorrinha preta de peito branco, com traje espacial azul e branco, mochila e capacete transparente" />
+    </section>
+  </main>
+</div>
+
+@if (mission.guestOffer(); as g) {
+  <dialog [appOpen]="true" (closed)="later()" aria-labelledby="gm">
+    <div class="sheet-body">
+      <h2 id="gm">Qual missão você quer continuar?</h2>
+      <p class="offer">Esta conta já tinha uma missão, e você começou outra como visitante. Só dá para ficar com uma.</p>
+      <div class="actions">
+        <button class="btn btn-main" type="button" (click)="mission.forgetGuest()">A da conta: {{ mission.config().name }}, dia {{ mission.state()!.day }}</button>
+        <button class="btn btn-line" type="button" (click)="mission.adopt(g)">A de visitante: {{ places[g.destination].name }}, dia {{ g.day }}</button>
+      </div>
+    </div>
+  </dialog>
+}
+
+<dialog [appOpen]="dialog() === 'como-jogar'" (closed)="dialog.set(null)" aria-labelledby="cj">
+  <div class="sheet-body">
+    <h2 id="cj">Como jogar</h2>
+    <ol class="steps">
+      @for (s of steps; track s.title) { <li><app-icon [name]="s.icon" [size]="26" /><div><h3>{{ s.title }}</h3><p>{{ s.text }}</p></div></li> }
+    </ol>
+    <p class="muted">Ficou com dúvida? Toque na POIA a qualquer momento e pergunte.</p>
+    <div class="actions"><button class="btn btn-main" type="button" (click)="begin()">Escolher destino</button><button class="btn btn-line" type="button" (click)="dialog.set(null)">Fechar</button></div>
+  </div>
+</dialog>
+
+<dialog [appOpen]="dialog() === 'fontes'" (closed)="dialog.set(null)" aria-labelledby="ft">
+  <div class="sheet-body">
+    <h2 id="ft">Dados e fontes</h2>
+    <app-sources-list />
+    <div class="actions"><button class="btn btn-line" type="button" (click)="dialog.set(null)">Fechar</button></div>
+  </div>
+</dialog>

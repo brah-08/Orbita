@@ -1,0 +1,67 @@
+@if (mission.state(); as s) {
+  @if (s.result) {
+    <section class="block">
+      <h2>Missão terminada</h2><p>{{ s.endReason }}</p>
+      <a class="btn btn-main btn-block" routerLink="/missao/relatorio">Ver relatório</a>
+    </section>
+  } @else {
+    <ol class="stages" aria-label="Etapas do dia">
+      <li [class.on]="s.phase === 'acao'" [class.done]="s.phase !== 'acao'">Ação</li>
+      <li [class.on]="s.phase === 'evento'" [class.done]="s.phase === 'fechamento'">Imprevisto</li>
+      <li [class.on]="s.phase === 'fechamento'">Fim do dia</li>
+    </ol>
+
+    @switch (s.phase) {
+      @case ('acao') {
+        <section class="block">
+          <h2>Escolha a ação de hoje</h2>
+          <div class="watch">
+            @if (mission.solarToday(); as sun) {
+              <p [class]="'sun ' + sun.level"><app-icon name="sun-medium" [size]="20" /><span>Sol no dia {{ s.day }} da missão: <b>{{ sunText[sun.level] }}</b>. No dia seguinte: <b>{{ sunText[mission.solarTomorrow()!.level] }}</b>.</span></p>
+            }
+            @if (mission.forecast(); as f) { <p><app-icon name="scan-search" [size]="20" /><span>{{ f }}</span></p> }
+            @if (s.preparedDays) { <p><app-icon name="umbrella" [size]="20" /><span>Base preparada: o próximo imprevisto terá menos impacto.</span></p> }
+          </div>
+          <div class="list">
+            @for (a of actions(); track a.action.id) {
+              <app-action-card [preview]="a" [open]="openAction() === a.action.id" (toggle)="openAction.set(openAction() === a.action.id ? null : a.action.id)" (confirm)="confirm(a.action.id)" />
+            }
+          </div>
+        </section>
+      }
+      @case ('evento') { <app-event-card /> }
+      @case ('fechamento') {
+        <section class="block">
+          <h2>Tudo decidido por hoje</h2>
+          @for (d of lastDecision(); track $index) {
+            <div class="did"><app-icon name="circle-check" [size]="20" /><div><b>{{ d.choice }}</b><app-effects [effects]="d.delta" /></div></div>
+          }
+          @if (mission.lastOutcome(); as o) { <p class="outcome">{{ o }}</p> } @else if (!s.todayEvent) { <p class="outcome">Nenhum imprevisto apareceu hoje.</p> }
+          @if (tonight(); as t) {
+            <div class="night"><h3>Durante a noite a base deve mudar assim</h3>
+              <ul>@for (i of indicators; track i.id) { <li><app-icon [name]="i.icon" [size]="18" />{{ i.name }}<b [class.neg]="t[i.id] < 0">{{ signed(t[i.id]) }}</b></li> }</ul>
+              <a routerLink="/missao/sistemas">Ver de onde vêm esses números</a>
+            </div>
+          }
+          <button class="btn btn-main btn-block" type="button" (click)="mission.endDay()">Encerrar o dia {{ s.day }}</button>
+        </section>
+      }
+    }
+
+    <section class="earth">
+      <h3><app-icon name="satellite-dish" [size]="20" />Contato com a Terra</h3>
+      @switch (s.comm.status) {
+        @case ('aguardando') {
+          <p role="status"><span class="pulse" aria-hidden="true"><i></i></span>
+            @if (s.destination === 'lua') { Mensagem a caminho. A resposta chega em instantes. } @else { Mensagem a caminho. A resposta só chega amanhã, então a decisão de hoje é sua. }</p>
+        }
+        @case ('respondida') { <p class="reply" role="status"><b>Centro de Controle:</b> {{ s.comm.reply }}</p> }
+        @default { <p class="muted">Peça uma orientação. {{ s.destination === 'lua' ? 'Da Lua, a resposta vem no mesmo dia.' : 'De Marte, a resposta só vem no dia seguinte.' }}</p> }
+      }
+      @if (s.comm.status !== 'aguardando') {
+        <button class="btn btn-line btn-block" type="button" [disabled]="!!mission.commBlocked()" (click)="mission.contactEarth()">{{ mission.commBlocked() ?? 'Pedir ajuda (custa 3 de energia)' }}</button>
+      }
+      <p class="fine">{{ mission.config().commReal }} O tempo do jogo é simplificado.</p>
+    </section>
+  }
+}

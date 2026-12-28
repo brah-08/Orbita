@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.angular/
+*.log
+.DS_Store
+
+# Chaves: nunca enviar para o Git
+.env
+.env.*
+!.env.example
+
+# Banco com as contas: contém dados pessoais
+backend/data/
+.vercel/

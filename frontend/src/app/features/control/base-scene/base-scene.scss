@@ -1,0 +1,28 @@
+:host { display: block; position: relative; overflow: hidden; background: #0b1220; }
+svg { width: 100%; height: 100%; max-width: none; }
+.craters ellipse { fill: rgb(11 18 32 / 16%); }
+.pad { fill: rgb(232 240 242 / 16%); stroke: rgb(232 240 242 / 35%); stroke-width: 2; stroke-linejoin: round; }
+.tube { fill: none; stroke: #dfe9ec; stroke-width: 11; stroke-linejoin: round; } .tube-shadow { fill: none; stroke: rgb(11 18 32 / 35%); stroke-width: 15; transform: translateY(5px); stroke-linejoin: round; }
+.field-ring { fill: none; stroke: #77d6d0; stroke-width: 3; stroke-dasharray: 14 10; }
+.field { pointer-events: none; transition: opacity 0.8s; }
+.module { cursor: pointer; outline: none; }
+.shape { transition: transform 0.18s ease-out; }
+.module:hover .shape, .module.on .shape { transform: translateY(-6px); }
+.module.is-critico .shape { filter: saturate(0.35) brightness(0.72); }
+.module:focus-visible .shape { filter: drop-shadow(0 0 0 #e5b454) drop-shadow(0 0 7px #e5b454); }
+.pin { cursor: pointer; }
+.plate { fill: #0b1220; stroke: #3b5a77; stroke-width: 1.5; }
+.pin.on .plate { stroke: #77d6d0; stroke-width: 3; }
+.stem { stroke: #0b1220; stroke-width: 3; }
+.ico path { fill: none; stroke: #e8f0f2; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.name { fill: #e8f0f2; font: 600 13.5px var(--body); }
+.lamp { fill: #77d6d0; } .is-atencao .lamp { fill: #e5b454; } .is-critico .lamp { fill: #ff8b7e; animation: blink 1.1s steps(2, jump-none) infinite; }
+.pin.is-critico .plate { stroke: #ff8b7e; }
+@keyframes blink { 50% { opacity: 0.2; } }
+.dust path { fill: none; stroke: #e9b98a; stroke-width: 26; stroke-linecap: round; opacity: 0.22; animation: drift 9s linear infinite; }
+svg:not(.mars) .dust path { stroke: #c3d2d9; stroke-width: 12; opacity: 0.16; }
+@keyframes drift { from { transform: translateX(-200px); } to { transform: translateX(200px); } }
+.haze { fill: #b76a3c; opacity: 0.34; pointer-events: none; } .dust { pointer-events: none; }
+.conditions { position: absolute; left: 1rem; top: 1rem; display: grid; gap: 0.4rem; justify-items: start; }
+.cond { background: #0b1220; color: #77d6d0; border-radius: 8px; padding: 0.3rem 0.7rem; font-size: 0.875rem; font-weight: 600; } .cond.warn { color: #e5b454; }
+@media (max-width: 760px) { .name { display: none; } .plate { x: -30px; y: -26px; width: 60px; height: 50px; rx: 12px; } .ico { transform: translate(-24px, -18px) scale(1.4); } .lamp { cx: 20px; cy: -16px; r: 7px; } .conditions { left: 0.5rem; top: 0.5rem; } .cond { font-size: 0.75rem; } }

@@ -1,0 +1,64 @@
+@if (mission.state(); as s) {
+  @let r = report();
+  <div class="page">
+    <section [class]="'top ' + (s.result ?? 'andamento')">
+      <div>
+        <h1>{{ r.title }}</h1>
+        <p>{{ s.endReason ?? 'Este é o relatório parcial. A versão final aparece quando a missão terminar.' }}</p>
+        <p class="meta"><span>Destino: <b>{{ mission.config().name }}</b></span><span>Duração: <b>{{ s.result ? s.day : s.day - 1 }} de {{ days }} dias</b></span></p>
+        @if (s.result) { <div class="cta"><a class="btn btn-dark" routerLink="/destino"><app-icon name="rotate-ccw" [size]="18" />Jogar de novo</a><a class="btn btn-out" routerLink="/missao/conhecimento">Rever a ciência</a></div> }
+        @else { <div class="cta"><a class="btn btn-dark" routerLink="/missao/visao-geral">Voltar à missão</a></div> }
+      </div>
+      <img [src]="'poia/' + portrait[s.result ?? 'andamento'] + '.webp'" alt="POIA" />
+    </section>
+
+    <h2>Situação {{ s.result ? 'final' : 'atual' }} da base</h2>
+    <div class="meters">@for (i of indicators; track i.id) { <app-indicator [name]="i.name" [icon]="i.icon" [value]="s[i.id]" /> }</div>
+
+    @if (s.history.length > 1) {
+      <h2>Como a base mudou, dia a dia</h2>
+      <div class="charts">@for (i of indicators; track i.id) { <app-trend-chart [name]="i.name" [key]="i.id" [points]="s.history" /> }</div>
+      <p class="muted note">A faixa colorida marca a zona crítica, abaixo de 30.</p>
+    }
+
+    <h2>O que você mostrou como comandante</h2>
+    <ul class="skills">
+      @for (k of r.skills; track k.name) {
+        <li><app-icon [name]="k.icon" [size]="24" /><div><b>{{ k.name }}</b><span class="lv" [attr.aria-label]="levels[k.level]">@for (n of [1, 2, 3]; track n) { <i [class.on]="n <= k.level"></i> }<em>{{ levels[k.level] }}</em></span><p>{{ k.text }}</p></div></li>
+      }
+    </ul>
+
+    <div class="two">
+      <section>
+        <h2>Momentos importantes</h2>
+        <ul class="facts">
+          @if (s.history.length > 1) { <li><b>Dia mais difícil:</b> dia {{ r.hardest.day }}, com {{ r.hardest.name.toLowerCase() }} em {{ r.hardest.value }}.</li> }
+          @if (r.bestChoice) { <li><b>Escolha que mais ajudou:</b> {{ r.bestChoice }}.</li> }
+          <li><b>Sistemas com problemas:</b> {{ r.troubled.length ? r.troubled.join(', ') : 'nenhum ficou em estado grave' }}.</li>
+          <li><b>Imprevistos enfrentados:</b> {{ s.eventLog.length }}.</li>
+          <li><b>Para tentar depois:</b> {{ r.nextTry }}</li>
+        </ul>
+      </section>
+      <section>
+        <h2>O que você aprendeu</h2>
+        <ul class="facts">@for (t of topics(); track t.id) { <li><b>{{ t.title }}:</b> {{ t.inGame }}</li> } @empty { <li class="muted">Os temas aparecem conforme você decide.</li> }</ul>
+      </section>
+    </div>
+
+    @if (s.result) {
+      <section class="panel ai">
+        <h2>Comentário da POIA</h2>
+        @if (comment()) { <p>{{ comment() }}</p> }
+        @else {
+          <p class="muted">{{ poia.status() === 'visitante' ? 'Com uma conta, a POIA olha a missão inteira e comenta com você.' : failed() ? 'A POIA está sem conexão agora. O resto do relatório vem do simulador.' : 'A POIA pode olhar a missão inteira e comentar com você.' }}</p>
+          @if (poia.status() !== 'visitante') { <button class="btn btn-line" type="button" [disabled]="asking()" (click)="askComment()">{{ asking() ? 'Pensando…' : failed() ? 'Tentar de novo' : 'Pedir comentário' }}</button> }
+        }
+      </section>
+    }
+
+    <h2>Diário de decisões</h2>
+    <ol class="diary">
+      @for (d of s.decisions; track $index) { <li><span>Dia {{ d.day }}</span><p>@if (d.kind === 'evento') { <app-icon name="triangle-alert" [size]="16" />{{ d.title }}: } <b>{{ d.choice }}</b></p></li> } @empty { <li class="muted">Nenhuma decisão ainda.</li> }
+    </ol>
+  </div>
+}

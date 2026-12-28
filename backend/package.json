@@ -1,0 +1,23 @@
+{
+  "name": "orbita-backend",
+  "version": "1.0.0",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test",
+    "reset-password": "node --disable-warning=ExperimentalWarning scripts/reset-password.js",
+    "start": "node --disable-warning=ExperimentalWarning src/index.js",
+    "dev": "node --watch --disable-warning=ExperimentalWarning src/index.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "zod": "^4.6.7"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "private": true
+}

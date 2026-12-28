@@ -1,0 +1,60 @@
+@let s = state();
+<svg viewBox="30 0 840 600" preserveAspectRatio="xMidYMid slice" [class.mars]="s.destination === 'marte'" [class.storm]="storm()" role="group" aria-label="Mapa da base. Escolha um módulo para ver os detalhes.">
+  <defs>
+    <linearGradient id="sky-lua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060b15" /><stop offset="1" stop-color="#16293f" /></linearGradient>
+    <linearGradient id="sky-marte" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a38" /><stop offset="1" stop-color="#d08c5a" /></linearGradient>
+    <linearGradient id="soil-lua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a9caa" /><stop offset="1" stop-color="#5a6d7d" /></linearGradient>
+    <linearGradient id="soil-marte" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b76540" /><stop offset="1" stop-color="#7a3a28" /></linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#77d6d0" stop-opacity=".5" /><stop offset=".6" stop-color="#77d6d0" stop-opacity=".07" /><stop offset="1" stop-color="#77d6d0" stop-opacity=".02" /></linearGradient>
+  </defs>
+
+  <g aria-hidden="true">
+    <rect x="-600" width="2100" height="600" [attr.fill]="'url(#sky-' + s.destination + ')'" />
+    @if (s.destination === 'lua') {
+      <g fill="#e8f0f2">@for (st of stars; track $index) { <circle [attr.cx]="st[0]" [attr.cy]="st[1]" [attr.r]="st[2]" [attr.opacity]="st[3]" /> }</g>
+      <g transform="translate(790 70)"><circle r="30" fill="#2f7fa8" /><path d="M-22-10q12-14 24-9t8 13-14 8-8 14-14-6zM12 6q12-6 15 2t-8 16-13-6z" fill="#4fae8c" /><path d="M-24-14Q0-6 20-20M-12 20Q8 10 26 12" stroke="#e8f0f2" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round" /></g>
+      <path d="M-600 190l200-50 120 34 160-70 130 60 100-40 150 50 140-58 120 50 130-40 150 60 200-50 300 60v420H-600z" fill="#33485c" />
+    } @else {
+      <circle cx="760" cy="80" r="34" fill="#fff3da" opacity=".15" /><circle cx="760" cy="80" r="13" fill="#fff3da" />
+      <path d="M-600 200h180l30-60h140l30 50h160l40-76h170l34 76h130l26-44h150l24 44h130l40-70h180l30 80h200v420H-600z" fill="#86452f" />
+    }
+    <path d="M-600 232q500-50 1000-22t1100 4v400H-600z" [attr.fill]="'url(#soil-' + s.destination + ')'" />
+    <g class="craters"><ellipse cx="92" cy="300" rx="52" ry="15" /><ellipse cx="812" cy="272" rx="40" ry="10" /><ellipse cx="800" cy="505" rx="66" ry="20" /><ellipse cx="150" cy="520" rx="62" ry="18" /><ellipse cx="-90" cy="430" rx="80" ry="24" /><ellipse cx="1010" cy="400" rx="80" ry="24" /></g>
+    <path [attr.d]="pad" class="pad" />
+    @for (t of tubes; track t) { <path [attr.d]="t" class="tube-shadow" /><path [attr.d]="t" class="tube" /> }
+    <ellipse class="field-ring" [attr.cx]="shield.cx" [attr.cy]="shield.cy" [attr.rx]="shield.rx" [attr.ry]="shield.ry" [style.opacity]="shieldOpacity() + 0.15" />
+  </g>
+
+  @for (m of shapes; track m.id) {
+    @let h = health()[m.id];
+    <g class="module" [class]="'module is-' + h.status" [class.on]="selected() === m.id" role="button" tabindex="0" [attr.aria-pressed]="selected() === m.id"
+       [attr.aria-label]="info[m.id].name + ', condição ' + h.value + ' de 100, ' + h.label" (click)="pick.emit(m.id)" (keydown.enter)="pick.emit(m.id)" (keydown.space)="pick.emit(m.id); $event.preventDefault()">
+      <g class="shape">
+        @for (f of m.faces; track $index) { <path [attr.d]="f.d" [attr.fill]="f.fill" [attr.opacity]="f.opacity ?? 1" [attr.stroke]="f.stroke" [attr.stroke-width]="f.width" /> }
+        @for (l of m.strokes; track $index) { <path [attr.d]="l.d" fill="none" [attr.stroke]="l.color" [attr.stroke-width]="l.width" /> }
+      </g>
+    </g>
+  }
+
+  <path class="field" aria-hidden="true" [style.opacity]="shieldOpacity()" fill="url(#shield)"
+        [attr.d]="'M' + (shield.cx - shield.rx) + ' ' + shield.cy + 'A' + shield.rx + ' ' + shield.top + ' 0 0 1 ' + (shield.cx + shield.rx) + ' ' + shield.cy + 'A' + shield.rx + ' ' + shield.ry + ' 0 0 1 ' + (shield.cx - shield.rx) + ' ' + shield.cy + 'Z'" />
+
+  @if (dusty()) { <g class="dust" aria-hidden="true"><path d="M-300 210q200-40 400 0t400 0 400 0 400 0" /><path d="M-300 330q200 40 400 0t400 0 400 0 400 0" /><path d="M-300 450q200-40 400 0t400 0 400 0 400 0" /></g> }
+  @if (storm()) { <rect class="haze" x="-600" width="2100" height="600" aria-hidden="true" /> }
+
+  @for (m of shapes; track m.id) {
+    @let h = health()[m.id];
+    <g class="pin" [class]="'pin is-' + h.status" [class.on]="selected() === m.id" [attr.transform]="'translate(' + m.pin[0] + ' ' + m.pin[1] + ')'" aria-hidden="true" (click)="pick.emit(m.id)">
+      <path class="stem" d="M0 14V30" />
+      <rect class="plate" x="-58" y="-17" width="116" height="32" rx="8" />
+      <g class="ico" transform="translate(-50 -10) scale(.8)"><path [attr.d]="iconPath(info[m.id].icon)" /></g>
+      <text class="name" x="-27" y="4">{{ info[m.id].short }}</text>
+      <circle class="lamp" cx="48" cy="-1" r="5" />
+    </g>
+  }
+</svg>
+
+<p class="conditions">
+  @if (storm()) { <span class="cond warn">Tempestade de poeira: menos luz nos painéis</span> } @else if (dusty()) { <span class="cond warn">Painéis cobertos de poeira</span> }
+  @if (growing()) { <span class="cond">Plantação crescendo na estufa</span> }
+</p>
